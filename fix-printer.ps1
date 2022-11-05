@@ -9,6 +9,7 @@ $backupDir = Join-Path $env:TEMP 'printer-fix-backup'
 $backupFile = Join-Path $backupDir 'printer-backup.json'
 $printKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Print'
 $rpcPolicyKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC'
+$defaultPrinterKey = 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows'
 
 function Test-Admin {
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -171,6 +172,16 @@ if ($null -eq $namedPipe) {
     Write-Host 'RpcUseNamedPipeProtocol：没有设置'
 } else {
     Write-Host ('RpcUseNamedPipeProtocol：' + $namedPipe)
+}
+
+# 0x00000709 很多时候跟这个开关有关，顺手看一下（这里只看不改）
+$legacyDefault = Get-RegValue -Path $defaultPrinterKey -Name 'LegacyDefaultPrinterMode'
+if ($null -eq $legacyDefault) {
+    Write-Host 'LegacyDefaultPrinterMode：没有这个值（Windows 在自动管理默认打印机，报 0x00000709 可以先关掉它）'
+} elseif ([int]$legacyDefault -eq 1) {
+    Write-Host 'LegacyDefaultPrinterMode：1（已经关掉了“让 Windows 管理默认打印机”）'
+} else {
+    Write-Host ('LegacyDefaultPrinterMode：' + $legacyDefault + '（Windows 还在自动管理默认打印机）')
 }
 
 Write-Host ''

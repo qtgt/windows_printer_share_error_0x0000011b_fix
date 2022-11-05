@@ -30,6 +30,8 @@ powershell -ExecutionPolicy Bypass -File .\fix-printer.ps1 -Fix
 
 它会先把原来的值备份到 `%TEMP%\printer-fix-backup\printer-backup.json`，然后把 `RpcAuthnLevelPrivacyEnabled` 改成 0；如果是 Win11 22H2 及以上，还会加一个 `RpcUseNamedPipeProtocol = 1`，最后重启 Print Spooler。
 
+只读检查那里后来顺手加了一项 `LegacyDefaultPrinterMode`，就是“让 Windows 管理默认打印机”那个开关（1 表示关掉了）。报 0x00000709 的时候先看它：没关的话到“设置 → 蓝牙和其他设备 → 打印机和扫描仪”里把“让 Windows 管理我的默认打印机”关掉试试，脚本这里只看不改。
+
 改回去：
 
 ```
